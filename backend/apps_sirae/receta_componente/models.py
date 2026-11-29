@@ -45,6 +45,20 @@ class RecetaComponente(models.Model):
         blank=True,
     )
 
+    componente = models.CharField(
+        max_length=120,
+        null=True,
+        blank=True,
+        help_text='Nombre del componente del menú al que pertenece este ingrediente (ej. Arroz, Huevos pericos).'
+    )
+
+    grupo_sustitucion = models.CharField(
+        max_length=80,
+        null=True,
+        blank=True,
+        help_text='Identificador opcional para agrupar ingredientes sustituibles entre sí (ej. ajo o cebolla).'
+    )
+
     class Meta:
         db_table = 'receta_componente'
         managed = True

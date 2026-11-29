@@ -25,6 +25,8 @@ class RecetaComponenteSerializer(serializers.ModelSerializer):
             'cantidad',
             'base_cantidad',
             'porciones_base',
+            'componente',
+            'grupo_sustitucion',
         ]
 
     def to_internal_value(self, data):
