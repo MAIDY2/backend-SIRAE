@@ -7,7 +7,7 @@
     "repositoryId": null,
     "repositoryName": null,
     "createdAt": "2026-09-07T00:05:01.514Z",
-    "updatedAt": "2026-10-10T02:43:49.820Z",
+    "updatedAt": "2026-11-30T05:03:05.481Z",
     "languages": [
       "JSON",
       "Javascript",
@@ -18,140 +18,6 @@
     ]
   },
   "tools": [
-    {
-      "toolId": "markdownlint",
-      "patterns": [
-        {
-          "patternId": "markdownlint_MD001"
-        },
-        {
-          "patternId": "markdownlint_MD003"
-        },
-        {
-          "patternId": "markdownlint_MD004"
-        },
-        {
-          "patternId": "markdownlint_MD005"
-        },
-        {
-          "patternId": "markdownlint_MD007"
-        },
-        {
-          "patternId": "markdownlint_MD010"
-        },
-        {
-          "patternId": "markdownlint_MD011"
-        },
-        {
-          "patternId": "markdownlint_MD012"
-        },
-        {
-          "patternId": "markdownlint_MD014"
-        },
-        {
-          "patternId": "markdownlint_MD018"
-        },
-        {
-          "patternId": "markdownlint_MD019"
-        },
-        {
-          "patternId": "markdownlint_MD020"
-        },
-        {
-          "patternId": "markdownlint_MD021"
-        },
-        {
-          "patternId": "markdownlint_MD022"
-        },
-        {
-          "patternId": "markdownlint_MD023"
-        },
-        {
-          "patternId": "markdownlint_MD024"
-        },
-        {
-          "patternId": "markdownlint_MD025"
-        },
-        {
-          "patternId": "markdownlint_MD026"
-        },
-        {
-          "patternId": "markdownlint_MD027"
-        },
-        {
-          "patternId": "markdownlint_MD028"
-        },
-        {
-          "patternId": "markdownlint_MD029"
-        },
-        {
-          "patternId": "markdownlint_MD030"
-        },
-        {
-          "patternId": "markdownlint_MD032"
-        },
-        {
-          "patternId": "markdownlint_MD033"
-        },
-        {
-          "patternId": "markdownlint_MD034"
-        },
-        {
-          "patternId": "markdownlint_MD035"
-        },
-        {
-          "patternId": "markdownlint_MD036"
-        },
-        {
-          "patternId": "markdownlint_MD037"
-        },
-        {
-          "patternId": "markdownlint_MD038"
-        },
-        {
-          "patternId": "markdownlint_MD039"
-        },
-        {
-          "patternId": "markdownlint_MD042"
-        },
-        {
-          "patternId": "markdownlint_MD044"
-        },
-        {
-          "patternId": "markdownlint_MD045"
-        },
-        {
-          "patternId": "markdownlint_MD046"
-        },
-        {
-          "patternId": "markdownlint_MD048"
-        },
-        {
-          "patternId": "markdownlint_MD049"
-        },
-        {
-          "patternId": "markdownlint_MD050"
-        },
-        {
-          "patternId": "markdownlint_MD051"
-        },
-        {
-          "patternId": "markdownlint_MD052"
-        },
-        {
-          "patternId": "markdownlint_MD053"
-        },
-        {
-          "patternId": "markdownlint_MD054"
-        },
-        {
-          "patternId": "markdownlint_MD055"
-        },
-        {
-          "patternId": "markdownlint_MD056"
-        }
-      ]
-    },
     {
       "toolId": "Ruff",
       "patterns": [
@@ -187,9 +53,6 @@
         },
         {
           "patternId": "Ruff_B012_jump-statement-in-finally"
-        },
-        {
-          "patternId": "Ruff_B013_redundant-tuple-in-exception-handler"
         },
         {
           "patternId": "Ruff_B014_duplicate-handler-exception"
@@ -273,39 +136,6 @@
           "patternId": "Ruff_C901_complex-structure"
         },
         {
-          "patternId": "Ruff_E101_mixed-spaces-and-tabs"
-        },
-        {
-          "patternId": "Ruff_E401_multiple-imports-on-one-line"
-        },
-        {
-          "patternId": "Ruff_E402_module-import-not-at-top-of-file"
-        },
-        {
-          "patternId": "Ruff_E501_line-too-long"
-        },
-        {
-          "patternId": "Ruff_E701_multiple-statements-on-one-line-colon"
-        },
-        {
-          "patternId": "Ruff_E702_multiple-statements-on-one-line-semicolon"
-        },
-        {
-          "patternId": "Ruff_E703_useless-semicolon"
-        },
-        {
-          "patternId": "Ruff_E711_none-comparison"
-        },
-        {
-          "patternId": "Ruff_E712_true-false-comparison"
-        },
-        {
-          "patternId": "Ruff_E713_not-in-test"
-        },
-        {
-          "patternId": "Ruff_E714_not-is-test"
-        },
-        {
           "patternId": "Ruff_E721_type-comparison"
         },
         {
@@ -313,15 +143,6 @@
         },
         {
           "patternId": "Ruff_E731_lambda-assignment"
-        },
-        {
-          "patternId": "Ruff_E741_ambiguous-variable-name"
-        },
-        {
-          "patternId": "Ruff_E742_ambiguous-class-name"
-        },
-        {
-          "patternId": "Ruff_E743_ambiguous-function-name"
         },
         {
           "patternId": "Ruff_E902_io-error"
@@ -504,18 +325,6 @@
           "patternId": "Ruff_S702_mako-templates"
         },
         {
-          "patternId": "Ruff_W191_tab-indentation"
-        },
-        {
-          "patternId": "Ruff_W292_missing-newline-at-end-of-file"
-        },
-        {
-          "patternId": "Ruff_W293_blank-line-with-whitespace"
-        },
-        {
-          "patternId": "Ruff_W505_doc-line-too-long"
-        },
-        {
           "patternId": "Ruff_W605_invalid-escape-sequence"
         },
         {
@@ -534,184 +343,37 @@
           "patternId": "Ruff_DJ008_django-model-without-dunder-str"
         },
         {
-          "patternId": "Ruff_DJ012_django-unordered-body-content-in-model"
-        },
-        {
           "patternId": "Ruff_DJ013_django-non-leading-receiver-decorator"
         },
         {
-          "patternId": "Ruff_B901_return-in-generator"
+          "patternId": "Ruff_ASYNC100_cancel-scope-no-checkpoint"
         },
         {
-          "patternId": "Ruff_B903_class-as-data-structure"
+          "patternId": "Ruff_ASYNC105_trio-sync-call"
         },
         {
-          "patternId": "Ruff_B909_loop-iterator-mutation"
+          "patternId": "Ruff_ASYNC109_async-function-with-timeout"
         },
         {
-          "patternId": "Ruff_E111_indentation-with-invalid-multiple"
+          "patternId": "Ruff_ASYNC110_async-busy-wait"
         },
         {
-          "patternId": "Ruff_E112_no-indented-block"
+          "patternId": "Ruff_ASYNC115_async-zero-sleep"
         },
         {
-          "patternId": "Ruff_E113_unexpected-indentation"
+          "patternId": "Ruff_ASYNC116_long-sleep-not-forever"
         },
         {
-          "patternId": "Ruff_E114_indentation-with-invalid-multiple-comment"
+          "patternId": "Ruff_NPY001_numpy-deprecated-type-alias"
         },
         {
-          "patternId": "Ruff_E115_no-indented-block-comment"
+          "patternId": "Ruff_NPY002_numpy-legacy-random"
         },
         {
-          "patternId": "Ruff_E116_unexpected-indentation-comment"
+          "patternId": "Ruff_NPY003_numpy-deprecated-function"
         },
         {
-          "patternId": "Ruff_E117_over-indented"
-        },
-        {
-          "patternId": "Ruff_E201_whitespace-after-open-bracket"
-        },
-        {
-          "patternId": "Ruff_E202_whitespace-before-close-bracket"
-        },
-        {
-          "patternId": "Ruff_E203_whitespace-before-punctuation"
-        },
-        {
-          "patternId": "Ruff_E204_whitespace-after-decorator"
-        },
-        {
-          "patternId": "Ruff_E211_whitespace-before-parameters"
-        },
-        {
-          "patternId": "Ruff_E221_multiple-spaces-before-operator"
-        },
-        {
-          "patternId": "Ruff_E222_multiple-spaces-after-operator"
-        },
-        {
-          "patternId": "Ruff_E223_tab-before-operator"
-        },
-        {
-          "patternId": "Ruff_E224_tab-after-operator"
-        },
-        {
-          "patternId": "Ruff_E225_missing-whitespace-around-operator"
-        },
-        {
-          "patternId": "Ruff_E226_missing-whitespace-around-arithmetic-operator"
-        },
-        {
-          "patternId": "Ruff_E227_missing-whitespace-around-bitwise-or-shift-operator"
-        },
-        {
-          "patternId": "Ruff_E228_missing-whitespace-around-modulo-operator"
-        },
-        {
-          "patternId": "Ruff_E231_missing-whitespace"
-        },
-        {
-          "patternId": "Ruff_E241_multiple-spaces-after-comma"
-        },
-        {
-          "patternId": "Ruff_E242_tab-after-comma"
-        },
-        {
-          "patternId": "Ruff_E251_unexpected-spaces-around-keyword-parameter-equals"
-        },
-        {
-          "patternId": "Ruff_E252_missing-whitespace-around-parameter-equals"
-        },
-        {
-          "patternId": "Ruff_E261_too-few-spaces-before-inline-comment"
-        },
-        {
-          "patternId": "Ruff_E262_no-space-after-inline-comment"
-        },
-        {
-          "patternId": "Ruff_E265_no-space-after-block-comment"
-        },
-        {
-          "patternId": "Ruff_E266_multiple-leading-hashes-for-block-comment"
-        },
-        {
-          "patternId": "Ruff_E271_multiple-spaces-after-keyword"
-        },
-        {
-          "patternId": "Ruff_E272_multiple-spaces-before-keyword"
-        },
-        {
-          "patternId": "Ruff_E273_tab-after-keyword"
-        },
-        {
-          "patternId": "Ruff_E274_tab-before-keyword"
-        },
-        {
-          "patternId": "Ruff_E275_missing-whitespace-after-keyword"
-        },
-        {
-          "patternId": "Ruff_E301_blank-line-between-methods"
-        },
-        {
-          "patternId": "Ruff_E302_blank-lines-top-level"
-        },
-        {
-          "patternId": "Ruff_E303_too-many-blank-lines"
-        },
-        {
-          "patternId": "Ruff_E304_blank-line-after-decorator"
-        },
-        {
-          "patternId": "Ruff_E305_blank-lines-after-function-or-class"
-        },
-        {
-          "patternId": "Ruff_E306_blank-lines-before-nested-definition"
-        },
-        {
-          "patternId": "Ruff_E502_redundant-backslash"
-        },
-        {
-          "patternId": "Ruff_S401_suspicious-telnetlib-import"
-        },
-        {
-          "patternId": "Ruff_S402_suspicious-ftplib-import"
-        },
-        {
-          "patternId": "Ruff_S403_suspicious-pickle-import"
-        },
-        {
-          "patternId": "Ruff_S404_suspicious-subprocess-import"
-        },
-        {
-          "patternId": "Ruff_S405_suspicious-xml-etree-import"
-        },
-        {
-          "patternId": "Ruff_S406_suspicious-xml-sax-import"
-        },
-        {
-          "patternId": "Ruff_S407_suspicious-xml-expat-import"
-        },
-        {
-          "patternId": "Ruff_S408_suspicious-xml-minidom-import"
-        },
-        {
-          "patternId": "Ruff_S409_suspicious-xml-pulldom-import"
-        },
-        {
-          "patternId": "Ruff_S411_suspicious-xmlrpc-import"
-        },
-        {
-          "patternId": "Ruff_S412_suspicious-httpoxy-import"
-        },
-        {
-          "patternId": "Ruff_S413_suspicious-pycrypto-import"
-        },
-        {
-          "patternId": "Ruff_S415_suspicious-pyghmi-import"
-        },
-        {
-          "patternId": "Ruff_W391_too-many-newlines-at-end-of-file"
+          "patternId": "Ruff_NPY201_numpy2-deprecation"
         }
       ]
     },
@@ -1433,6 +1095,9 @@
         },
         {
           "patternId": "Semgrep_yaml_spring_rule-SpringActuatorFullyEnabled"
+        },
+        {
+          "patternId": "Semgrep_python.pymongo.security.mongodb.mongo-client-bad-auth"
         }
       ]
     },
@@ -1658,9 +1323,6 @@
           "patternId": "PyLintPython3_C0123"
         },
         {
-          "patternId": "PyLintPython3_C0200"
-        },
-        {
           "patternId": "PyLintPython3_E0100"
         },
         {
@@ -1829,31 +1491,13 @@
           "patternId": "PyLintPython3_E1306"
         },
         {
-          "patternId": "PyLintPython3_R0202"
-        },
-        {
-          "patternId": "PyLintPython3_R0203"
-        },
-        {
           "patternId": "PyLintPython3_W0101"
         },
         {
           "patternId": "PyLintPython3_W0102"
         },
         {
-          "patternId": "PyLintPython3_W0104"
-        },
-        {
-          "patternId": "PyLintPython3_W0105"
-        },
-        {
           "patternId": "PyLintPython3_W0106"
-        },
-        {
-          "patternId": "PyLintPython3_W0107"
-        },
-        {
-          "patternId": "PyLintPython3_W0108"
         },
         {
           "patternId": "PyLintPython3_W0109"
@@ -1883,19 +1527,10 @@
           "patternId": "PyLintPython3_W0233"
         },
         {
-          "patternId": "PyLintPython3_W0404"
-        },
-        {
           "patternId": "PyLintPython3_W0410"
         },
         {
           "patternId": "PyLintPython3_W0601"
-        },
-        {
-          "patternId": "PyLintPython3_W0602"
-        },
-        {
-          "patternId": "PyLintPython3_W0604"
         },
         {
           "patternId": "PyLintPython3_W0611"
@@ -1965,6 +1600,9 @@
         {
           "patternId": "Lizard_file-nloc-critical"
         }
+      ],
+      "exclude": [
+        "test_*.py"
       ]
     },
     {
@@ -1978,12 +1616,6 @@
         },
         {
           "patternId": "Prospector_profile-validator"
-        },
-        {
-          "patternId": "Prospector_pycodestyle"
-        },
-        {
-          "patternId": "Prospector_pydocstyle"
         },
         {
           "patternId": "Prospector_pyflakes"
@@ -2023,9 +1655,6 @@
           "patternId": "spectral_asyncapi-3-headers-schema-type-object"
         },
         {
-          "patternId": "spectral_asyncapi-3-operation-description"
-        },
-        {
           "patternId": "spectral_asyncapi-3-operation-security"
         },
         {
@@ -2051,9 +1680,6 @@
         },
         {
           "patternId": "spectral_asyncapi-latest-version"
-        },
-        {
-          "patternId": "spectral_asyncapi-operation-description"
         },
         {
           "patternId": "spectral_asyncapi-operation-operationId"
@@ -2152,9 +1778,6 @@
           "patternId": "spectral_oas3-unused-component"
         },
         {
-          "patternId": "spectral_operation-description"
-        },
-        {
           "patternId": "spectral_operation-operationId"
         },
         {
@@ -2191,9 +1814,6 @@
           "patternId": "spectral_asyncapi-3-server-no-trailing-slash"
         },
         {
-          "patternId": "spectral_asyncapi-3-tags"
-        },
-        {
           "patternId": "spectral_asyncapi-3-tags-uniqueness"
         },
         {
@@ -2204,9 +1824,6 @@
         },
         {
           "patternId": "spectral_asyncapi-info-contact-properties"
-        },
-        {
-          "patternId": "spectral_asyncapi-info-description"
         },
         {
           "patternId": "spectral_asyncapi-info-license"
@@ -2230,9 +1847,6 @@
           "patternId": "spectral_asyncapi-server-no-trailing-slash"
         },
         {
-          "patternId": "spectral_asyncapi-tags"
-        },
-        {
           "patternId": "spectral_asyncapi-tags-uniqueness"
         },
         {
@@ -2240,9 +1854,6 @@
         },
         {
           "patternId": "spectral_info-contact"
-        },
-        {
-          "patternId": "spectral_info-description"
         },
         {
           "patternId": "spectral_no-$ref-siblings"
@@ -2561,9 +2172,6 @@
           "patternId": "ESLint8_no-extra-boolean-cast"
         },
         {
-          "patternId": "ESLint8_no-extra-semi"
-        },
-        {
           "patternId": "ESLint8_no-fallthrough"
         },
         {
@@ -2589,9 +2197,6 @@
         },
         {
           "patternId": "ESLint8_no-misleading-character-class"
-        },
-        {
-          "patternId": "ESLint8_no-mixed-spaces-and-tabs"
         },
         {
           "patternId": "ESLint8_no-new-symbol"
@@ -2664,9 +2269,6 @@
         },
         {
           "patternId": "ESLint8_no-useless-catch"
-        },
-        {
-          "patternId": "ESLint8_no-useless-escape"
         },
         {
           "patternId": "ESLint8_no-with"
@@ -2771,9 +2373,6 @@
           "patternId": "ESLint8_@typescript-eslint_adjacent-overload-signatures"
         },
         {
-          "patternId": "ESLint8_@typescript-eslint_array-type"
-        },
-        {
           "patternId": "ESLint8_@typescript-eslint_await-thenable"
         },
         {
@@ -2786,25 +2385,10 @@
           "patternId": "ESLint8_@typescript-eslint_ban-types"
         },
         {
-          "patternId": "ESLint8_@typescript-eslint_block-spacing"
-        },
-        {
           "patternId": "ESLint8_@typescript-eslint_class-literal-property-style"
         },
         {
           "patternId": "ESLint8_@typescript-eslint_class-methods-use-this"
-        },
-        {
-          "patternId": "ESLint8_@typescript-eslint_comma-dangle"
-        },
-        {
-          "patternId": "ESLint8_@typescript-eslint_comma-spacing"
-        },
-        {
-          "patternId": "ESLint8_@typescript-eslint_consistent-generic-constructors"
-        },
-        {
-          "patternId": "ESLint8_@typescript-eslint_consistent-indexed-object-style"
         },
         {
           "patternId": "ESLint8_@typescript-eslint_consistent-return"
@@ -2813,55 +2397,22 @@
           "patternId": "ESLint8_@typescript-eslint_consistent-type-assertions"
         },
         {
-          "patternId": "ESLint8_@typescript-eslint_consistent-type-definitions"
-        },
-        {
-          "patternId": "ESLint8_@typescript-eslint_consistent-type-exports"
-        },
-        {
           "patternId": "ESLint8_@typescript-eslint_default-param-last"
-        },
-        {
-          "patternId": "ESLint8_@typescript-eslint_dot-notation"
         },
         {
           "patternId": "ESLint8_@typescript-eslint_explicit-function-return-type"
         },
         {
-          "patternId": "ESLint8_@typescript-eslint_explicit-member-accessibility"
-        },
-        {
           "patternId": "ESLint8_@typescript-eslint_explicit-module-boundary-types"
-        },
-        {
-          "patternId": "ESLint8_@typescript-eslint_func-call-spacing"
         },
         {
           "patternId": "ESLint8_@typescript-eslint_init-declarations"
         },
         {
-          "patternId": "ESLint8_@typescript-eslint_key-spacing"
-        },
-        {
-          "patternId": "ESLint8_@typescript-eslint_keyword-spacing"
-        },
-        {
-          "patternId": "ESLint8_@typescript-eslint_lines-around-comment"
-        },
-        {
           "patternId": "ESLint8_@typescript-eslint_max-params"
         },
         {
-          "patternId": "ESLint8_@typescript-eslint_member-delimiter-style"
-        },
-        {
-          "patternId": "ESLint8_@typescript-eslint_member-ordering"
-        },
-        {
           "patternId": "ESLint8_@typescript-eslint_method-signature-style"
-        },
-        {
-          "patternId": "ESLint8_@typescript-eslint_naming-convention"
         },
         {
           "patternId": "ESLint8_@typescript-eslint_no-array-constructor"
@@ -2873,9 +2424,6 @@
           "patternId": "ESLint8_@typescript-eslint_no-base-to-string"
         },
         {
-          "patternId": "ESLint8_@typescript-eslint_no-confusing-non-null-assertion"
-        },
-        {
           "patternId": "ESLint8_@typescript-eslint_no-confusing-void-expression"
         },
         {
@@ -2883,9 +2431,6 @@
         },
         {
           "patternId": "ESLint8_@typescript-eslint_no-duplicate-enum-values"
-        },
-        {
-          "patternId": "ESLint8_@typescript-eslint_no-duplicate-type-constituents"
         },
         {
           "patternId": "ESLint8_@typescript-eslint_no-dynamic-delete"
@@ -2907,12 +2452,6 @@
         },
         {
           "patternId": "ESLint8_@typescript-eslint_no-extra-non-null-assertion"
-        },
-        {
-          "patternId": "ESLint8_@typescript-eslint_no-extra-parens"
-        },
-        {
-          "patternId": "ESLint8_@typescript-eslint_no-extra-semi"
         },
         {
           "patternId": "ESLint8_@typescript-eslint_no-floating-promises"
@@ -2960,9 +2499,6 @@
           "patternId": "ESLint8_@typescript-eslint_no-namespace"
         },
         {
-          "patternId": "ESLint8_@typescript-eslint_non-nullable-type-assertion-style"
-        },
-        {
           "patternId": "ESLint8_@typescript-eslint_no-non-null-asserted-nullish-coalescing"
         },
         {
@@ -3003,21 +2539,6 @@
         },
         {
           "patternId": "ESLint8_@typescript-eslint_no-unnecessary-parameter-property-assignment"
-        },
-        {
-          "patternId": "ESLint8_@typescript-eslint_no-unnecessary-qualifier"
-        },
-        {
-          "patternId": "ESLint8_@typescript-eslint_no-unnecessary-template-expression"
-        },
-        {
-          "patternId": "ESLint8_@typescript-eslint_no-unnecessary-type-arguments"
-        },
-        {
-          "patternId": "ESLint8_@typescript-eslint_no-unnecessary-type-assertion"
-        },
-        {
-          "patternId": "ESLint8_@typescript-eslint_no-unnecessary-type-constraint"
         },
         {
           "patternId": "ESLint8_@typescript-eslint_no-unnecessary-type-parameters"
@@ -3074,19 +2595,7 @@
           "patternId": "ESLint8_@typescript-eslint_no-wrapper-object-types"
         },
         {
-          "patternId": "ESLint8_@typescript-eslint_object-curly-spacing"
-        },
-        {
           "patternId": "ESLint8_@typescript-eslint_only-throw-error"
-        },
-        {
-          "patternId": "ESLint8_@typescript-eslint_padding-line-between-statements"
-        },
-        {
-          "patternId": "ESLint8_@typescript-eslint_parameter-properties"
-        },
-        {
-          "patternId": "ESLint8_@typescript-eslint_prefer-as-const"
         },
         {
           "patternId": "ESLint8_@typescript-eslint_prefer-destructuring"
@@ -3096,12 +2605,6 @@
         },
         {
           "patternId": "ESLint8_@typescript-eslint_prefer-find"
-        },
-        {
-          "patternId": "ESLint8_@typescript-eslint_prefer-for-of"
-        },
-        {
-          "patternId": "ESLint8_@typescript-eslint_prefer-function-type"
         },
         {
           "patternId": "ESLint8_@typescript-eslint_prefer-includes"
@@ -3137,16 +2640,10 @@
           "patternId": "ESLint8_@typescript-eslint_prefer-return-this-type"
         },
         {
-          "patternId": "ESLint8_@typescript-eslint_prefer-string-starts-ends-with"
-        },
-        {
           "patternId": "ESLint8_@typescript-eslint_prefer-ts-expect-error"
         },
         {
           "patternId": "ESLint8_@typescript-eslint_promise-function-async"
-        },
-        {
-          "patternId": "ESLint8_@typescript-eslint_quotes"
         },
         {
           "patternId": "ESLint8_@typescript-eslint_require-array-sort-compare"
@@ -3164,21 +2661,6 @@
           "patternId": "ESLint8_@typescript-eslint_return-await"
         },
         {
-          "patternId": "ESLint8_@typescript-eslint_semi"
-        },
-        {
-          "patternId": "ESLint8_@typescript-eslint_sort-type-constituents"
-        },
-        {
-          "patternId": "ESLint8_@typescript-eslint_space-before-blocks"
-        },
-        {
-          "patternId": "ESLint8_@typescript-eslint_space-before-function-paren"
-        },
-        {
-          "patternId": "ESLint8_@typescript-eslint_space-infix-ops"
-        },
-        {
           "patternId": "ESLint8_@typescript-eslint_strict-boolean-expressions"
         },
         {
@@ -3188,16 +2670,10 @@
           "patternId": "ESLint8_@typescript-eslint_triple-slash-reference"
         },
         {
-          "patternId": "ESLint8_@typescript-eslint_type-annotation-spacing"
-        },
-        {
           "patternId": "ESLint8_@typescript-eslint_typedef"
         },
         {
           "patternId": "ESLint8_@typescript-eslint_unbound-method"
-        },
-        {
-          "patternId": "ESLint8_@typescript-eslint_unified-signatures"
         },
         {
           "patternId": "ESLint8_@typescript-eslint_use-unknown-in-catch-callback-variable"
