@@ -210,42 +210,53 @@ class notificacionesApiViewset(viewsets.ModelViewSet):
                         destinatarios.append(usuario)
         elif es_manipuladora:
             destinatario_id = request.data.get('id_destinatario')
+            rem_sede = getattr(remitente, 'id_sede_id', None)
+            rem_inst = getattr(remitente, 'id_institucion_id', None)
+
+            def _misma_sede_o_inst(u):
+                u_sede = getattr(u, 'id_sede_id', None)
+                u_inst = getattr(u, 'id_institucion_id', None)
+                if rem_sede and u_sede:
+                    return u_sede == rem_sede
+                if rem_inst and u_inst:
+                    return u_inst == rem_inst
+                return True
 
             if not destinatario_id:
-                return Response(
-                    {
-                        'error': (
-                            'Selecciona el supervisor como '
-                            'destinatario.'
-                        )
-                    },
-                    status=status.HTTP_400_BAD_REQUEST,
+                destinatario = next(
+                    (
+                        usuario
+                        for usuario in usuarios_activos
+                        if usuario.es_manipulador_jefe() and _misma_sede_o_inst(usuario)
+                    ),
+                    None,
                 )
+            else:
+                try:
+                    destinatario_id = int(destinatario_id)
+                except (TypeError, ValueError):
+                    return Response(
+                        {'error': 'El destinatario seleccionado no es válido.'},
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
 
-            try:
-                destinatario_id = int(destinatario_id)
-            except (TypeError, ValueError):
-                return Response(
-                    {'error': 'El destinatario seleccionado no es válido.'},
-                    status=status.HTTP_400_BAD_REQUEST,
+                destinatario = next(
+                    (
+                        usuario
+                        for usuario in usuarios_activos
+                        if usuario.id_usuario == destinatario_id
+                        and (usuario.es_supervisor() or usuario.es_manipulador_jefe())
+                        and _misma_sede_o_inst(usuario)
+                    ),
+                    None,
                 )
-
-            destinatario = next(
-                (
-                    usuario
-                    for usuario in usuarios_activos
-                    if usuario.id_usuario == destinatario_id
-                    and usuario.es_supervisor()
-                ),
-                None,
-            )
 
             if destinatario is None:
                 return Response(
                     {
                         'error': (
                             'La Manipuladora solo puede enviar '
-                            'notificaciones al supervisor.'
+                            'notificaciones al supervisor o a la Jefa de su misma sede.'
                         )
                     },
                     status=status.HTTP_403_FORBIDDEN,

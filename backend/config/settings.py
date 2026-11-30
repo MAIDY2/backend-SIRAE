@@ -219,6 +219,7 @@ else:
         "Debes configurar DATABASE_URL en producción."
     )
 
+
 AUTH_PASSWORD_VALIDATORS = [
     {
         "NAME": (
