@@ -192,6 +192,7 @@ def calcular_consumo_plato(
         entry = acumulado[id_ing]
         entry['id_ingrediente'] = id_ing
         entry['nombre_ingrediente'] = ing.nombre_ingrediente
+        entry['imagen_ingrediente'] = getattr(ing, 'imagen_ingrediente', None)
         entry['componente'] = rc.componente
         entry['grupo_sustitucion'] = rc.grupo_sustitucion
         entry['id_inventario'] = inv.id_inventario if inv else None
@@ -207,6 +208,7 @@ def calcular_consumo_plato(
         items.append({
             'id_ingrediente': data['id_ingrediente'],
             'nombre_ingrediente': data['nombre_ingrediente'],
+            'imagen_ingrediente': data.get('imagen_ingrediente'),
             'componente': data['componente'],
             'grupo_sustitucion': data['grupo_sustitucion'],
             'id_inventario': data['id_inventario'],
