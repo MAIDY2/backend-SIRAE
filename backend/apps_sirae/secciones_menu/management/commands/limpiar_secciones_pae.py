@@ -23,15 +23,12 @@ class Command(BaseCommand):
 
             self.stdout.write(self.style.SUCCESS(f"Se eliminaron {eliminadas} secciones de prueba o referencias."))
 
-            j_manana = Jornada.objects.filter(nombre_jornada__icontains='mañana').first()
-            j_tarde = Jornada.objects.filter(nombre_jornada__icontains='tarde').first()
-            j_unica = Jornada.objects.filter(nombre_jornada__icontains='única').first() or Jornada.objects.filter(nombre_jornada__icontains='unica').first()
+            j_manana = Jornada.objects.filter(nombre_jornada__icontains='mañan').first()
+            j_tarde = Jornada.objects.filter(nombre_jornada__icontains='tard').first()
 
             todas = list(Jornada.objects.all().order_by('id_jornada'))
             if not j_manana and todas:
                 j_manana = todas[0]
-            if not j_unica:
-                j_unica = j_manana
             if not j_tarde and len(todas) > 1:
                 j_tarde = todas[1]
             elif not j_tarde:
@@ -39,7 +36,7 @@ class Command(BaseCommand):
 
             canonicas = [
                 (1, 'Desayuno', j_manana),
-                (2, 'Almuerzo', j_unica),
+                (2, 'Almuerzo', j_manana),
                 (3, 'Merienda', j_tarde),
             ]
 

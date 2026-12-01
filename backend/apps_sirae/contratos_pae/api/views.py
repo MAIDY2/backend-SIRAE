@@ -84,6 +84,8 @@ class ContratoViewSet(ModelViewSet):
                     'cupos': dg.cupos_asignados,
                     'cuposAsignados': dg.cupos_asignados,
                     'cupos_asignados': dg.cupos_asignados,
+                    'cupos_manana': dg.cupos_manana,
+                    'cupos_tarde': dg.cupos_tarde,
                 }
                 for dg in dist_sede.grados.select_related('id_grado').all()
             ]
@@ -182,7 +184,20 @@ class ContratoViewSet(ModelViewSet):
 
             total_grados = 0
             for grado in grados:
+                has_mt = 'cupos_manana' in grado or 'cupos_tarde' in grado
+                c_m_raw = grado.get('cupos_manana', 0) if has_mt else 0
+                c_t_raw = grado.get('cupos_tarde', 0) if has_mt else 0
+                if has_mt and (
+                    not isinstance(c_m_raw, (int, float)) or c_m_raw < 0
+                    or not isinstance(c_t_raw, (int, float)) or c_t_raw < 0
+                ):
+                    return Response(
+                        {'error': f'Cupos Mañana/Tarde del grado {grado.get("id_grado")} en sede {sede.get("id_sede")} no válidos.'},
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
                 grado_raw = grado.get('cuposAsignados') if 'cuposAsignados' in grado else grado.get('cupos_asignados', grado.get('cupos', 0))
+                if has_mt and (int(c_m_raw or 0) + int(c_t_raw or 0)) > 0:
+                    grado_raw = int(c_m_raw or 0) + int(c_t_raw or 0)
                 if not isinstance(grado_raw, (int, float)) or grado_raw < 0:
                     return Response(
                         {
@@ -257,18 +272,7 @@ class ContratoViewSet(ModelViewSet):
                     sede_obj.cupos = cupos_sede_int
                     sede_obj.save(update_fields=['cupos'])
 
-                for grado in sede.get('grados', []):
-                    grado_obj = get_object_or_404(Grados, pk=grado['id_grado'])
-                    c_grado = grado.get('cuposAsignados') if 'cuposAsignados' in grado else grado.get('cupos_asignados', grado.get('cupos', 0))
-                    cupos_grado_int = int(c_grado or 0)
-                    DistribucionGrado.objects.update_or_create(
-                        id_distribucion_sede=dist_sede,
-                        id_grado=grado_obj,
-                        defaults={'cupos_asignados': cupos_grado_int},
-                    )
-
                 # Sincronizar SedeJornada con las jornadas reales seleccionadas para la sede
-                jornadas_a_sincronizar = []
                 es_manana = bool(sede.get('jornada_manana'))
                 es_tarde = bool(sede.get('jornada_tarde'))
                 jornadas_list = sede.get('jornadas') or []
@@ -278,6 +282,32 @@ class ContratoViewSet(ModelViewSet):
                     if any('tard' in str(j).lower() for j in jornadas_list):
                         es_tarde = True
 
+                for grado in sede.get('grados', []):
+                    grado_obj = get_object_or_404(Grados, pk=grado['id_grado'])
+                    has_mt = 'cupos_manana' in grado or 'cupos_tarde' in grado
+                    c_grado = grado.get('cuposAsignados') if 'cuposAsignados' in grado else grado.get('cupos_asignados', grado.get('cupos', 0))
+                    c_grado_int = int(c_grado or 0)
+                    if has_mt:
+                        c_manana_int = int(grado.get('cupos_manana') or 0)
+                        c_tarde_int = int(grado.get('cupos_tarde') or 0)
+                    elif es_tarde and not es_manana:
+                        c_manana_int = 0
+                        c_tarde_int = c_grado_int
+                    else:
+                        c_manana_int = c_grado_int
+                        c_tarde_int = 0
+                    cupos_grado_int = (c_manana_int + c_tarde_int) if (has_mt and (c_manana_int + c_tarde_int) > 0) else c_grado_int
+                    DistribucionGrado.objects.update_or_create(
+                        id_distribucion_sede=dist_sede,
+                        id_grado=grado_obj,
+                        defaults={
+                            'cupos_asignados': cupos_grado_int,
+                            'cupos_manana': c_manana_int,
+                            'cupos_tarde': c_tarde_int,
+                        },
+                    )
+
+                jornadas_a_sincronizar = []
                 if es_manana and jornada_manana_obj:
                     jornadas_a_sincronizar.append(jornada_manana_obj)
                 if es_tarde and jornada_tarde_obj:
@@ -285,21 +315,39 @@ class ContratoViewSet(ModelViewSet):
                 if not jornadas_a_sincronizar and jornada_default:
                     jornadas_a_sincronizar.append(jornada_default)
 
+                jornadas_ids_activas = [j.id_jornada for j in jornadas_a_sincronizar]
+                SedeJornada.objects.filter(id_sede=sede_obj).exclude(id_jornada_id__in=jornadas_ids_activas).delete()
+
+                grados_sede_raw = sede.get('grados', [])
+                suma_manana_grados = sum(int(g.get('cupos_manana') or 0) for g in grados_sede_raw)
+                suma_tarde_grados = sum(int(g.get('cupos_tarde') or 0) for g in grados_sede_raw)
+
                 for j_obj in jornadas_a_sincronizar:
+                    j_nom_low = (j_obj.nombre_jornada or '').lower()
+                    es_j_tarde = 'tard' in j_nom_low
+                    if es_j_tarde:
+                        cupos_jornada_total = suma_tarde_grados if (suma_manana_grados + suma_tarde_grados) > 0 else (0 if es_manana else cupos_sede_int)
+                    else:
+                        cupos_jornada_total = suma_manana_grados if (suma_manana_grados + suma_tarde_grados) > 0 else cupos_sede_int
+
                     sj, _ = SedeJornada.objects.update_or_create(
                         id_sede=sede_obj,
                         id_jornada=j_obj,
-                        defaults={'cupos': cupos_sede_int},
+                        defaults={'cupos': cupos_jornada_total},
                     )
 
-                    for grado in sede.get('grados', []):
+                    for grado in grados_sede_raw:
                         grado_obj = get_object_or_404(Grados, pk=grado['id_grado'])
+                        has_mt = 'cupos_manana' in grado or 'cupos_tarde' in grado
+                        c_m_i = int(grado.get('cupos_manana') or 0) if has_mt else 0
+                        c_t_i = int(grado.get('cupos_tarde') or 0) if has_mt else 0
                         c_grado = grado.get('cuposAsignados') if 'cuposAsignados' in grado else grado.get('cupos_asignados', grado.get('cupos', 0))
-                        cupos_grado_int = int(c_grado or 0)
+                        c_total_i = (c_m_i + c_t_i) if (has_mt and (c_m_i + c_t_i) > 0) else int(c_grado or 0)
+                        cupos_jornada_grado = (c_t_i if es_j_tarde else c_m_i) if (c_m_i + c_t_i) > 0 else c_total_i
                         SedeJornadaGrado.objects.update_or_create(
                             id_sede_jornada=sj,
                             id_grado=grado_obj,
-                            defaults={'cupos': cupos_grado_int, 'estado': 'ACTIVO'},
+                            defaults={'cupos': cupos_jornada_grado, 'estado': 'ACTIVO'},
                         )
 
         # 5. Devolver la distribución actualizada

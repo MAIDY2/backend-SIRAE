@@ -152,6 +152,8 @@ class DistribucionGrado(models.Model):
         related_name='distribuciones_contrato',
     )
     cupos_asignados = models.PositiveIntegerField(default=0)
+    cupos_manana = models.PositiveIntegerField(default=0)
+    cupos_tarde = models.PositiveIntegerField(default=0)
 
     class Meta:
         db_table = 'distribucion_grado'
