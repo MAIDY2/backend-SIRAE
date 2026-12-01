@@ -236,6 +236,7 @@ class UsuarioViewSet(viewsets.ModelViewSet):
                     return base_qs.filter(id_usuario=user.id_usuario)
                 qs_sup = base_qs.filter(
                     Q(id_institucion_id__in=inst_ids)
+                    | Q(id_sede__id_institucion_id__in=inst_ids)
                     | Q(id_usuario=user.id_usuario),
                     is_superuser=False,
                 ).exclude(
