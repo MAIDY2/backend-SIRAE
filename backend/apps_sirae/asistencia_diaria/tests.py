@@ -15,7 +15,7 @@ class AsistenciaDiariaTestCase(TestCase):
             nombre_grado='Grado de prueba'
         )
 
-    def autenticar(self, *, jefa=False, administrador=False, supervisor=False):
+    def autenticar(self, *, jefa=False, manipuladora=False, administrador=False, supervisor=False):
         self.client.force_authenticate(user=type(
             'UsuarioPrueba',
             (),
@@ -23,6 +23,7 @@ class AsistenciaDiariaTestCase(TestCase):
                 'is_authenticated': True,
                 'id_usuario': 19,
                 'es_jefa_manipuladoras': lambda self: jefa,
+                'es_manipuladora': lambda self: manipuladora,
                 'es_administrador': lambda self: administrador,
                 'es_supervisor': lambda self: supervisor,
             },
@@ -58,3 +59,10 @@ class AsistenciaDiariaTestCase(TestCase):
         response = self.client.get('/api/asistencia-diaria/')
 
         self.assertEqual(response.status_code, 401)
+
+    def test_manipuladora_can_read_daily_attendance(self):
+        self.autenticar(manipuladora=True)
+
+        response = self.client.get('/api/asistencia-diaria/')
+
+        self.assertEqual(response.status_code, 200)

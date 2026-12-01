@@ -17,9 +17,8 @@ from apps_sirae.ingredientes.models import Ingrediente
 FORZAR_ACTUALIZAR = True
 IMAGENES_MAPA = {
     1:  ("Leche",          "Imagen3-removebg-preview.png"),
-    43: ("Yogurt",         "https://d1tiendas.vtexassets.com/arquivos/ids/201078-800-800?v=639179674502970000&width=800&height=800&aspect=true"),
+    43: ("Yogurt",         "https://cdn.shopify.com/s/files/1/1029/7511/files/homemade_yogurt_13_1024x1024.png?v=1683700764"),
     40: ("Lentejas",       "https://thumbs.dreamstime.com/b/lentejas-blancas-urad-dal-en-cer%C3%A1mica-sobre-fondo-blanco-257880661.jpg"),
-    38: ("Arequipe",       "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQVaDgx0tuGsmSGxTsZF1glOfHHA688gQjQej7y8sE0kw&s=10"),
     39: ("Chocolate",      "https://ricafruit.com/wp-content/uploads/2023/03/chocolate_trad_grande-edited.jpeg"),
     2:  ("Carne de res",   "https://thumbs.dreamstime.com/z/pedazo-de-la-carne-de-vaca-en-plato-11245539.jpg"),
     44: ("Carne de cerdo", "https://apps.puebloweb.com/products-images/md/692375-49551.jpg?q=20260629112107"),
@@ -34,8 +33,6 @@ IMAGENES_MAPA = {
     33: ("Mantequilla",    "https://kitchenacademy.es/wp-content/uploads/Mantequilla-1030x582.jpg"),
     32: ("Sal",            "imagen_de_sal.pnj-removebg-preview.png"),
     35: ("Polvo de hornear","https://exitocol.vtexassets.com/arquivos/ids/37467759/Polvo-Para-Hornear-167233_a.jpg?v=639311256824370000"),
-    20: ("Galleta",        "https://images.aws.nestle.recipes/resized/546910e19c08ec91b3345de4f718e09a_Original_NTH_Chocolate_Chip_Cookie_1080_850.jpg"),
-    82: ("Galleta tipo crackers","https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRQP4RC2YG7rIUDYpPWr0TqX_ztlD8rzvIlM2pNR_FUq8hNeCD5ixNoqU5t&s=10"),
     36: ("Mayonesa",       "https://thumbs.dreamstime.com/b/mayonesa-en-el-peque%C3%B1o-cuenco-aislado-en-el-fondo-blanco-72840368.jpg"),
     41: ("Vinagre",        "https://tse4.mm.bing.net/th/id/OIP.nTxTHTQPmtyaBFrIM-5K5wHaHa?r=0&rs=1&pid=ImgDetMain&o=7&rm=3"),
     42: ("Orégano",        "https://fruverianda.com/wp-content/uploads/2020/05/Oregano.jpg"),
@@ -69,6 +66,7 @@ IMAGENES_MAPA = {
     71: ("Banano",         "https://previews.123rf.com/images/pdtnc/pdtnc0612/pdtnc061200001/676130-two-bananas-on-a-white-plate.jpg"),
     72: ("Lulo",           "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcReiRy7aokAmNMd6NBf4GlPfSlw-hRaFJsSfanEQZNiSUEoUO-TrA_nEvHY&s=10"),
 }
+
 
 def main():
     print("=" * 70)

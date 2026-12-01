@@ -9,6 +9,7 @@ from apps_sirae.preparacion_asignada.services import (
     calcular_consumo_plato,
     finalizar_plato_y_descontar,
 )
+from apps_sirae.usuarios.authentication import OptionalJWTAuthentication
 
 # AQUÍ ESTÁ EL TRUCO: Usamos .serializer (sin S) para que coincida con tu archivo
 from .serializer import PreparacionAsignadaSerializer
@@ -17,7 +18,7 @@ class PreparacionAsignadaApiViewSet(viewsets.ModelViewSet):
     queryset = PreparacionAsignada.objects.all().order_by('-fecha', '-id_preparacion_asignada')
     serializer_class = PreparacionAsignadaSerializer
     permission_classes = [AllowAny]
-    authentication_classes = []
+    authentication_classes = [OptionalJWTAuthentication]
 
     def get_queryset(self):
         queryset = super().get_queryset()

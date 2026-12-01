@@ -3,6 +3,7 @@ from django.db.models import Q
 from django.utils import timezone
 from rest_framework import viewsets
 from rest_framework.exceptions import ValidationError
+from rest_framework.permissions import IsAuthenticated, SAFE_METHODS
 
 from apps_sirae.salidas_inventario.models import SalidaInventario
 from apps_sirae.salidas_inventario.api.serializer import SalidaInventarioSerializer
@@ -15,6 +16,11 @@ class SalidaInventarioApiViewSet(viewsets.ModelViewSet):
     queryset = SalidaInventario.objects.all().order_by('-fecha', '-id_salida')
     serializer_class = SalidaInventarioSerializer
     permission_classes = [IsSupervisorOrAdminRole]
+
+    def get_permissions(self):
+        if self.request.method in SAFE_METHODS:
+            return [IsAuthenticated()]
+        return [IsSupervisorOrAdminRole()]
 
     def get_queryset(self):
         qs = super().get_queryset()

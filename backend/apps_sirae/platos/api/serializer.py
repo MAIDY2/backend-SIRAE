@@ -16,6 +16,7 @@ class PlatoSerializer(serializers.ModelSerializer):
             'id_seccion',
             'nombre_plato',
             'componente',
+            'imagen_url',
             'receta_componentes',
             'pasos_preparacion',
         ]

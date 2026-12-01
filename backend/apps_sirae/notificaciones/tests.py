@@ -597,3 +597,44 @@ class NotificacionApiTestCase(APITestCase):
         )
         self.assertEqual(resp_admin.status_code, 200)
         self.assertTrue(resp_admin.data['resultado']['exito'])
+
+    def test_manipuladora_envia_notificacion_a_jefa_y_consulta_destinatarios(self):
+        dest_resp = self.solicitar(
+            'get',
+            '/api/notificaciones/destinatarios/',
+            self.manipuladora,
+        )
+        self.assertEqual(dest_resp.status_code, 200)
+        ids_dest = {item['id_usuario'] for item in dest_resp.data}
+        self.assertIn(self.supervisor.id_usuario, ids_dest)
+        self.assertIn(self.jefa.id_usuario, ids_dest)
+
+        resp_auto = self.solicitar(
+            'post',
+            '/api/notificaciones/enviar/',
+            self.manipuladora,
+            {
+                'titulo': 'Novedad en cocina',
+                'mensaje': 'Falta un ingrediente para el almuerzo.',
+            },
+        )
+        self.assertEqual(resp_auto.status_code, 201, msg=str(resp_auto.data))
+        self.assertTrue(
+            Notificacion.objects.filter(
+                id_usuario=self.jefa.id_usuario,
+                id_remitente=self.manipuladora.id_usuario,
+                titulo='Novedad en cocina',
+            ).exists()
+        )
+
+        resp_directa = self.solicitar(
+            'post',
+            '/api/notificaciones/enviar/',
+            self.manipuladora,
+            {
+                'titulo': 'Aviso directo a jefa',
+                'mensaje': 'Turno iniciado correctamente.',
+                'id_destinatario': self.jefa.id_usuario,
+            },
+        )
+        self.assertEqual(resp_directa.status_code, 201, msg=str(resp_directa.data))

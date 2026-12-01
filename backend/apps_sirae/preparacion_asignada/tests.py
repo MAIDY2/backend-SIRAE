@@ -256,3 +256,35 @@ class DescuentoInventarioPlatoTests(TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(resp.data['total_ninos'], 5)
         self.assertEqual(resp.data['ingredientes'][0]['cantidad_descontar'], '1.40')
+
+    def test_endpoint_calcular_ingredientes_resuelve_sede_desde_jwt(self):
+        from apps_sirae.roles.models import Rol
+        from apps_sirae.usuarios.models import Usuario
+        from rest_framework_simplejwt.tokens import RefreshToken
+
+        rol_m, _ = Rol.objects.get_or_create(nombre='Manipuladora')
+        user = Usuario.objects.create_user(
+            correo='manip_jwt@test.com',
+            nombre='Manip',
+            apellido='JWT',
+            password='Password123!',
+            tipo_documento='CC',
+            numero_documento='99887766',
+            rol=rol_m,
+            id_sede=self.sede,
+            id_institucion=self.inst,
+        )
+        token = str(RefreshToken.for_user(user).access_token)
+        client = APIClient()
+        client.credentials(HTTP_AUTHORIZATION=f'Bearer {token}')
+        resp = client.get(
+            '/api/preparacion-asignada/calcular-ingredientes/',
+            {
+                'id_plato': self.plato.id_plato,
+                'fecha': self.hoy.isoformat(),
+                'componente': 'Papaya picada',
+            },
+        )
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.data['id_sede'], self.sede.id_sede)
+        self.assertEqual(resp.data['total_ninos'], 5)

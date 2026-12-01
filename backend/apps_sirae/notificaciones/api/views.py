@@ -22,6 +22,18 @@ class notificacionesApiViewset(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated]
     pagination_class = None
 
+    @staticmethod
+    def _misma_sede_o_inst(origen, destino):
+        o_sede = getattr(origen, 'id_sede_id', None)
+        d_sede = getattr(destino, 'id_sede_id', None)
+        if o_sede and d_sede:
+            return o_sede == d_sede
+        o_inst = getattr(origen, 'id_institucion_id', None) or getattr(origen, 'id_institucion', None)
+        d_inst = getattr(destino, 'id_institucion_id', None) or getattr(destino, 'id_institucion', None)
+        if o_inst and d_inst:
+            return int(o_inst) == int(d_inst)
+        return True
+
     def get_queryset(self):
         usuario_id = getattr(self.request.user, 'id_usuario', None)
 
@@ -190,44 +202,58 @@ class notificacionesApiViewset(viewsets.ModelViewSet):
         elif es_jefa:
             inst_id = getattr(remitente, 'id_institucion_id', None) or getattr(remitente, 'id_institucion', None)
             from apps_sirae.usuarios.alcance import obtener_ids_instituciones_supervisor
-            destinatarios = []
-            for usuario in usuarios_activos:
-                if usuario.id_usuario == remitente_id:
-                    continue
-                if usuario.es_supervisor():
-                    sups_inst_ids = obtener_ids_instituciones_supervisor(usuario)
-                    if inst_id is not None:
-                        if int(inst_id) in sups_inst_ids or not sups_inst_ids:
+
+            if destinatario_id:
+                try:
+                    dest_id_int = int(destinatario_id)
+                except (TypeError, ValueError):
+                    return Response(
+                        {'error': 'El destinatario seleccionado no es válido.'},
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
+                destinatarios = [
+                    u for u in usuarios_activos
+                    if u.id_usuario == dest_id_int
+                    and u.id_usuario != remitente_id
+                    and (
+                        (u.es_manipuladora() and self._misma_sede_o_inst(remitente, u))
+                        or (u.es_supervisor() and (inst_id is None or not obtener_ids_instituciones_supervisor(u) or int(inst_id) in obtener_ids_instituciones_supervisor(u)))
+                        or (u.es_administrador() and (inst_id is None or getattr(u, 'id_institucion_id', None) is None or int(getattr(u, 'id_institucion_id')) == int(inst_id)))
+                    )
+                ]
+                if not destinatarios:
+                    return Response(
+                        {'error': 'La Jefa solo puede enviar notificaciones al supervisor, administrador o manipuladoras de su sede.'},
+                        status=status.HTTP_403_FORBIDDEN,
+                    )
+            else:
+                destinatarios = []
+                for usuario in usuarios_activos:
+                    if usuario.id_usuario == remitente_id:
+                        continue
+                    if usuario.es_supervisor():
+                        sups_inst_ids = obtener_ids_instituciones_supervisor(usuario)
+                        if inst_id is not None:
+                            if int(inst_id) in sups_inst_ids or not sups_inst_ids:
+                                destinatarios.append(usuario)
+                        else:
                             destinatarios.append(usuario)
-                    else:
-                        destinatarios.append(usuario)
-                elif usuario.es_administrador():
-                    u_inst = getattr(usuario, 'id_institucion_id', None) or getattr(usuario, 'id_institucion', None)
-                    if inst_id is not None and u_inst is not None:
-                        if int(inst_id) == int(u_inst):
+                    elif usuario.es_administrador():
+                        u_inst = getattr(usuario, 'id_institucion_id', None) or getattr(usuario, 'id_institucion', None)
+                        if inst_id is not None and u_inst is not None:
+                            if int(inst_id) == int(u_inst):
+                                destinatarios.append(usuario)
+                        elif inst_id is None:
                             destinatarios.append(usuario)
-                    elif inst_id is None:
-                        destinatarios.append(usuario)
         elif es_manipuladora:
             destinatario_id = request.data.get('id_destinatario')
-            rem_sede = getattr(remitente, 'id_sede_id', None)
-            rem_inst = getattr(remitente, 'id_institucion_id', None)
-
-            def _misma_sede_o_inst(u):
-                u_sede = getattr(u, 'id_sede_id', None)
-                u_inst = getattr(u, 'id_institucion_id', None)
-                if rem_sede and u_sede:
-                    return u_sede == rem_sede
-                if rem_inst and u_inst:
-                    return u_inst == rem_inst
-                return True
 
             if not destinatario_id:
                 destinatario = next(
                     (
                         usuario
                         for usuario in usuarios_activos
-                        if usuario.es_manipulador_jefe() and _misma_sede_o_inst(usuario)
+                        if usuario.es_jefa_manipuladoras() and self._misma_sede_o_inst(remitente, usuario)
                     ),
                     None,
                 )
@@ -245,8 +271,8 @@ class notificacionesApiViewset(viewsets.ModelViewSet):
                         usuario
                         for usuario in usuarios_activos
                         if usuario.id_usuario == destinatario_id
-                        and (usuario.es_supervisor() or usuario.es_manipulador_jefe())
-                        and _misma_sede_o_inst(usuario)
+                        and (usuario.es_supervisor() or usuario.es_jefa_manipuladoras())
+                        and self._misma_sede_o_inst(remitente, usuario)
                     ),
                     None,
                 )
@@ -441,7 +467,11 @@ class notificacionesApiViewset(viewsets.ModelViewSet):
                     getattr(u, 'id_sede', None) is not None and getattr(u.id_sede, 'id_institucion_id', None) == admin_inst_id
                 )
         elif remitente.es_jefa_manipuladoras():
-            permitido = lambda u: u.es_supervisor() or u.es_administrador()
+            permitido = lambda u: (
+                u.es_supervisor()
+                or u.es_administrador()
+                or (u.es_manipuladora() and self._misma_sede_o_inst(remitente, u))
+            )
         elif remitente.es_supervisor():
             # Solo manipuladoras que le escribieron (igual que en enviar)
             ids_que_escribieron = set(
@@ -459,7 +489,10 @@ class notificacionesApiViewset(viewsets.ModelViewSet):
                 )
             )
         elif remitente.es_manipuladora():
-            permitido = lambda u: u.es_supervisor()
+            permitido = lambda u: (
+                u.es_supervisor()
+                or (u.es_jefa_manipuladoras() and self._misma_sede_o_inst(remitente, u))
+            )
         else:
             return Response(
                 {'error': 'Tu rol no puede enviar notificaciones.'},

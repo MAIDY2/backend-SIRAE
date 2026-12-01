@@ -46,3 +46,17 @@ class CustomJWTAuthentication(JWTAuthentication):
             )
 
         return user
+
+
+class OptionalJWTAuthentication(CustomJWTAuthentication):
+    """
+    Autenticación JWT tolerante para endpoints con AllowAny:
+    si llega un Bearer válido identifica al usuario; si no hay token o es inválido,
+    permite continuar como usuario anónimo sin lanzar 401.
+    """
+
+    def authenticate(self, request):
+        try:
+            return super().authenticate(request)
+        except Exception:
+            return None

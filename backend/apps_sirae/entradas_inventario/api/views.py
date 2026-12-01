@@ -2,6 +2,7 @@ from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 from rest_framework import viewsets
+from rest_framework.permissions import IsAuthenticated, SAFE_METHODS
 
 from apps_sirae.entradas_inventario.models import EntradaInventario
 from apps_sirae.entradas_inventario.api.serializer import EntradaInventarioSerializer
@@ -14,6 +15,11 @@ class EntradaInventarioApiViewSet(viewsets.ModelViewSet):
     queryset = EntradaInventario.objects.all().order_by('-fecha', '-id_entrada')
     serializer_class = EntradaInventarioSerializer
     permission_classes = [IsSupervisorOrAdminRole]
+
+    def get_permissions(self):
+        if self.request.method in SAFE_METHODS:
+            return [IsAuthenticated()]
+        return [IsSupervisorOrAdminRole()]
 
     def get_queryset(self):
         qs = super().get_queryset()
