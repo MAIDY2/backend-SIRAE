@@ -31,6 +31,37 @@ class AsistenciaDiariaViewSet(viewsets.ModelViewSet):
 
     serializer_class = AsistenciaDiariaSerializer
 
+    def get_queryset(self):
+        qs = AsistenciaDiaria.objects.all().order_by('-fecha', '-id_asistencia')
+        user = getattr(self.request, 'user', None)
+        if not user or not getattr(user, 'is_authenticated', False):
+            return qs.none()
+
+        if getattr(user, 'es_super_administrador', lambda: False)():
+            return qs
+
+        from apps_sirae.usuarios.models import Usuario
+        user_id = getattr(user, 'id_usuario', None) or getattr(user, 'pk', None)
+        sede_id = getattr(user, 'id_sede_id', None)
+        inst_id = getattr(user, 'id_institucion_id', None)
+
+        if getattr(user, 'es_jefa_manipuladoras', lambda: False)() or getattr(user, 'es_manipuladora', lambda: False)():
+            if sede_id:
+                ids_sede = list(Usuario.objects.filter(id_sede_id=sede_id).values_list('id_usuario', flat=True))
+                if user_id and user_id not in ids_sede:
+                    ids_sede.append(user_id)
+                return qs.filter(id_usuario_manipuladora__in=ids_sede) if ids_sede else qs.none()
+            if inst_id:
+                ids_inst = list(Usuario.objects.filter(id_institucion_id=inst_id).values_list('id_usuario', flat=True))
+                return qs.filter(id_usuario_manipuladora__in=ids_inst) if ids_inst else qs.none()
+            return qs.filter(id_usuario_manipuladora=user_id) if user_id else qs.none()
+
+        if getattr(user, 'es_administrador', lambda: False)() and inst_id:
+            ids_inst = list(Usuario.objects.filter(id_institucion_id=inst_id).values_list('id_usuario', flat=True))
+            return qs.filter(id_usuario_manipuladora__in=ids_inst) if ids_inst else qs.none()
+
+        return qs
+
     def get_permissions(self):
         if self.request.method in SAFE_METHODS:
             return [IsJefaOrManipuladoraReadOnly()]
