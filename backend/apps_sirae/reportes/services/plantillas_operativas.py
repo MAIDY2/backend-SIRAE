@@ -9,7 +9,7 @@ from django.utils import timezone
 from rest_framework.exceptions import PermissionDenied, ValidationError as DRFValidationError
 
 from apps_sirae.asistencia_diaria.models import AsistenciaDiaria
-from apps_sirae.contratos_pae.models import Contrato
+from apps_sirae.contratos_pae.models import Contrato, DistribucionGrado, DistribucionSede
 from apps_sirae.entradas_inventario.models import EntradaInventario
 from apps_sirae.entregas.models import Entrega
 from apps_sirae.entregas.services import calcular_abastecimiento_sede
@@ -584,9 +584,14 @@ def construir_datos_plantillas_operativas(usuario: Usuario, params: dict) -> dic
     sedes_ids = [s.id_sede for s in sedes_objetivo]
 
     # ---------- CONTRATO REAL ----------
+    contratos_dist_ids = list(
+        DistribucionSede.objects.filter(id_sede_id__in=sedes_ids)
+        .values_list('id_contrato_id', flat=True)
+    )
     contratos_qs = (
         Contrato.objects.filter(
             Q(id_sede_id__in=sedes_ids)
+            | Q(id_contrato__in=contratos_dist_ids)
             | Q(id_institucion_id=institucion.id_institucion, id_sede__isnull=True)
         )
         .select_related('id_usuario_supervisor', 'id_sede', 'id_jornada')
@@ -712,14 +717,61 @@ def construir_datos_plantillas_operativas(usuario: Usuario, params: dict) -> dic
         })
 
     total_cupos_grados = sum(cupos_nivel.values())
+    if total_cupos_grados == 0 and contrato_principal:
+        dist_sedes = list(
+            DistribucionSede.objects.filter(
+                id_contrato=contrato_principal,
+                id_sede_id__in=sedes_ids,
+            ).select_related('id_sede')
+        )
+        if dist_sedes:
+            dist_grados = list(
+                DistribucionGrado.objects.filter(id_distribucion_sede__in=dist_sedes)
+                .select_related('id_grado', 'id_distribucion_sede', 'id_distribucion_sede__id_sede')
+            )
+            for dg in dist_grados:
+                grado = dg.id_grado
+                if not grado or grado.estado == 'INACTIVO':
+                    continue
+                cant = int(dg.cupos_asignados or (int(dg.cupos_manana or 0) + int(dg.cupos_tarde or 0)) or 0)
+                if cant <= 0:
+                    continue
+                niv_key = _clasificar_nivel_cupos(grado.nivel_educativo, grado.nombre_grado)
+                cupos_nivel[niv_key] += cant
+                cupos_por_grado_id[grado.id_grado] += cant
+                grado_nivel_map[grado.id_grado] = niv_key
+                detalle_grados.append({
+                    'id_sede': dg.id_distribucion_sede.id_sede_id,
+                    'nombre_sede': dg.id_distribucion_sede.id_sede.nombre_sede if dg.id_distribucion_sede.id_sede else '',
+                    'id_jornada': None,
+                    'nombre_jornada': '',
+                    'id_grado': grado.id_grado,
+                    'nombre_grado': grado.nombre_grado,
+                    'nivel_educativo': grado.nivel_educativo,
+                    'cupos': cant,
+                })
+            total_cupos_grados = sum(cupos_nivel.values())
+
     if total_cupos_grados > 0:
         total_cupos = total_cupos_grados
-        origen_cupos = 'SEDE_JORNADA_GRADO'
+        origen_cupos = 'SEDE_JORNADA_GRADO' if sj_grados else 'DISTRIBUCION_CONTRATO_GRADO'
     else:
         total_sj = sum(int(sj.cupos or 0) for sj in sede_jornadas)
+        total_dist_sede = 0
+        if contrato_principal:
+            total_dist_sede = sum(
+                int(ds.cupos_asignados or 0)
+                for ds in DistribucionSede.objects.filter(
+                    id_contrato=contrato_principal,
+                    id_sede_id__in=sedes_ids,
+                )
+            )
         if total_sj > 0:
             total_cupos = total_sj
             origen_cupos = 'SEDE_JORNADA'
+        elif total_dist_sede > 0:
+            total_cupos = total_dist_sede
+            origen_cupos = 'DISTRIBUCION_CONTRATO_SEDE'
         elif contrato_principal and contrato_principal.cupos:
             total_cupos = int(contrato_principal.cupos or 0)
             origen_cupos = 'CONTRATO'
