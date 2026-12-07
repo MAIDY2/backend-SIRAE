@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.http import JsonResponse
 from django.urls import include, path
 from django.conf import settings
 from django.contrib.staticfiles.urls import staticfiles_urlpatterns
@@ -6,6 +7,10 @@ from django.contrib.staticfiles.urls import staticfiles_urlpatterns
 from rest_framework import permissions
 from drf_yasg.views import get_schema_view
 from drf_yasg import openapi
+
+
+def health_check(request):
+    return JsonResponse({"status": "ok", "service": "backend-SIRAE"}, status=200)
 
 
 # Configuración de Swagger para documentar la API SIRAE
@@ -23,6 +28,7 @@ schema_view = get_schema_view(
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path('api/health/', health_check, name='health-check'),
 
     # Endpoint central de la API
     path("api/", include("apps_sirae.api.urls")),
