@@ -15,3 +15,6 @@ class Notificacion(models.Model):
 
     class Meta:
         db_table = 'notificaciones'
+        indexes = [
+            models.Index(fields=['id_usuario', 'leida', '-fecha_hora'], name='idx_notif_user_leida_fecha'),
+        ]

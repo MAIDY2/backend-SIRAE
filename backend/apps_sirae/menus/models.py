@@ -30,6 +30,10 @@ class Menu(models.Model):
 
     class Meta:
         db_table = 'menus'
+        indexes = [
+            models.Index(fields=['-fecha', '-id_menu'], name='idx_menus_fecha_id'),
+            models.Index(fields=['id_contrato', '-fecha'], name='idx_menus_contrato_fecha'),
+        ]
 
     def __str__(self):
         return f"Menu {self.id_menu}"

@@ -30,6 +30,9 @@ class Inventario(models.Model):
 
     class Meta:
         db_table = 'inventario'
+        indexes = [
+            models.Index(fields=['id_sede', 'id_ingrediente'], name='idx_inv_sede_ing'),
+        ]
 
     def __str__(self):
         return f"Inventario {self.id_inventario} - Ingrediente {self.id_ingrediente}"

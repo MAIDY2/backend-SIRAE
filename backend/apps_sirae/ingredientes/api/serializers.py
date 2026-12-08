@@ -16,6 +16,8 @@ class IngredienteSerializer(serializers.ModelSerializer):
     def get_tiene_movimientos(self, obj):
         if not obj or not obj.pk:
             return False
+        if hasattr(obj, '_tiene_movimientos'):
+            return bool(obj._tiene_movimientos)
         from apps_sirae.facturas_compra.models import DetalleFacturaCompra
         from apps_sirae.entregas.models import Entrega
         from apps_sirae.inventario.models import Inventario

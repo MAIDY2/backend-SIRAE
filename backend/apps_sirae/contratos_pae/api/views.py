@@ -17,7 +17,11 @@ from apps_sirae.usuarios.permissions import IsSuperAdminOrReadOnly
 
 class ContratoViewSet(ModelViewSet):
     serializer_class = ContratoSerializer
-    queryset = Contrato.objects.all().order_by('-id_contrato')
+    queryset = (
+        Contrato.objects
+        .select_related('id_institucion', 'id_sede', 'id_jornada', 'id_usuario_supervisor')
+        .order_by('-id_contrato')
+    )
     permission_classes = [IsSuperAdminOrReadOnly]
     pagination_class = None
 
@@ -87,7 +91,7 @@ class ContratoViewSet(ModelViewSet):
                     'cupos_manana': dg.cupos_manana,
                     'cupos_tarde': dg.cupos_tarde,
                 }
-                for dg in dist_sede.grados.select_related('id_grado').all()
+                for dg in dist_sede.grados.all()
             ]
             # Buscar jornadas vinculadas a esta sede
             sj_list = SedeJornada.objects.filter(id_sede=dist_sede.id_sede).select_related('id_jornada')

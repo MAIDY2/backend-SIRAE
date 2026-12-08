@@ -12,21 +12,35 @@ class InstitucionSerializer(serializers.ModelSerializer):
         fields = '__all__'
 
     def get_sedes(self, obj):
-        return list(obj.sedes.values('id_sede', 'nombre_sede', 'codigo_dane', 'direccion', 'telefono', 'estado'))
+        return [
+            {
+                'id_sede': s.id_sede,
+                'nombre_sede': s.nombre_sede,
+                'codigo_dane': s.codigo_dane,
+                'direccion': s.direccion,
+                'telefono': s.telefono,
+                'estado': s.estado,
+            }
+            for s in obj.sedes.all()
+        ]
 
     def get_administrador_asignado(self, obj):
-        from apps_sirae.usuarios.models import Usuario
-        from django.db.models import Q
-        admin = Usuario.objects.filter(
-            id_institucion=obj,
-            is_active=True,
-        ).filter(
-            Q(rol__nombre__iexact='Administrador')
-            | Q(rol__nombre__iexact='administrador')
-            | Q(rol__nombre__iexact='admin')
-            | Q(rol__nombre__iexact='Administrador Institucional')
-            | (Q(rol__nombre__icontains='admin') & ~Q(rol__nombre__icontains='super'))
-        ).first()
+        admins_map = self.context.get('admins_por_inst')
+        if admins_map is not None:
+            admin = admins_map.get(obj.id_institucion)
+        else:
+            from apps_sirae.usuarios.models import Usuario
+            from django.db.models import Q
+            admin = Usuario.objects.filter(
+                id_institucion=obj,
+                is_active=True,
+            ).filter(
+                Q(rol__nombre__iexact='Administrador')
+                | Q(rol__nombre__iexact='administrador')
+                | Q(rol__nombre__iexact='admin')
+                | Q(rol__nombre__iexact='Administrador Institucional')
+                | (Q(rol__nombre__icontains='admin') & ~Q(rol__nombre__icontains='super'))
+            ).first()
         if admin:
             return {
                 'id_usuario': admin.id_usuario,
@@ -36,7 +50,7 @@ class InstitucionSerializer(serializers.ModelSerializer):
         return None
 
     def get_supervisor_asignado(self, obj):
-        rel = obj.supervisores_asignados.select_related('id_supervisor').first()
+        rel = next(iter(obj.supervisores_asignados.all()), None)
         if rel and rel.id_supervisor and rel.id_supervisor.is_active:
             return {
                 'id_usuario': rel.id_supervisor.id_usuario,

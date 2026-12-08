@@ -85,6 +85,10 @@ class PreparacionAsignada(models.Model):
     class Meta:
         db_table = 'preparacion_asignada'
         managed = True
+        indexes = [
+            models.Index(fields=['-fecha', '-id_preparacion_asignada'], name='idx_prep_fecha_id'),
+            models.Index(fields=['id_plato', 'fecha'], name='idx_prep_plato_fecha'),
+        ]
 
     def __str__(self):
         return (

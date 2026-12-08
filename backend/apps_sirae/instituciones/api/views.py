@@ -21,8 +21,32 @@ class InstitucionViewSet(viewsets.ModelViewSet):
 
     def list(self, request, *args, **kwargs):
         # Forzamos una respuesta de lista plana para que Angular no sufra por paginación
-        queryset = self.filter_queryset(self.get_queryset())
-        serializer = self.get_serializer(queryset, many=True)
+        from django.db.models import Q
+        from apps_sirae.usuarios.models import Usuario
+
+        queryset = list(self.filter_queryset(self.get_queryset()))
+        inst_ids = [inst.id_institucion for inst in queryset]
+        admins_por_inst = {}
+        if inst_ids:
+            admins_qs = (
+                Usuario.objects.filter(id_institucion_id__in=inst_ids, is_active=True)
+                .filter(
+                    Q(rol__nombre__iexact='Administrador')
+                    | Q(rol__nombre__iexact='administrador')
+                    | Q(rol__nombre__iexact='admin')
+                    | Q(rol__nombre__iexact='Administrador Institucional')
+                    | (Q(rol__nombre__icontains='admin') & ~Q(rol__nombre__icontains='super'))
+                )
+                .select_related('rol')
+                .order_by('id_usuario')
+            )
+            for adm in admins_qs:
+                if adm.id_institucion_id not in admins_por_inst:
+                    admins_por_inst[adm.id_institucion_id] = adm
+
+        context = self.get_serializer_context()
+        context['admins_por_inst'] = admins_por_inst
+        serializer = self.get_serializer(queryset, many=True, context=context)
         return Response(serializer.data)
 
 

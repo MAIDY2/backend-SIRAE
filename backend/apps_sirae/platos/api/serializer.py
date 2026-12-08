@@ -23,7 +23,11 @@ class PlatoSerializer(serializers.ModelSerializer):
 
     def get_pasos_preparacion(self, obj):
         try:
-            pasos = pasospreparacion.objects.filter(id_plato=obj.id_plato)
+            pasos_map = self.context.get('pasos_por_plato')
+            if pasos_map is not None:
+                pasos = pasos_map.get(obj.id_plato, [])
+            else:
+                pasos = pasospreparacion.objects.filter(id_plato=obj.id_plato)
             return PasosPreparacionSerializer(pasos, many=True).data
         except Exception:
             return []

@@ -33,6 +33,12 @@ class AsistenciaDiariaViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         qs = AsistenciaDiaria.objects.all().order_by('-fecha', '-id_asistencia')
+        fecha = self.request.query_params.get('fecha')
+        fecha_desde = self.request.query_params.get('fecha_desde')
+        if fecha:
+            qs = qs.filter(fecha=fecha)
+        if fecha_desde:
+            qs = qs.filter(fecha__gte=fecha_desde)
         user = getattr(self.request, 'user', None)
         if not user or not getattr(user, 'is_authenticated', False):
             return qs.none()

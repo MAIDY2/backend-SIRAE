@@ -15,7 +15,22 @@ class IngredienteApiViewset(viewsets.ModelViewSet):
     parser_classes = [MultiPartParser, FormParser, JSONParser]
 
     def get_queryset(self):
-        queryset = Ingrediente.objects.all()
+        from django.db.models import Exists, OuterRef, Value, BooleanField
+        from apps_sirae.facturas_compra.models import DetalleFacturaCompra
+        from apps_sirae.entregas.models import Entrega
+        from apps_sirae.inventario.models import Inventario
+
+        queryset = (
+            Ingrediente.objects
+            .select_related('id_categoria_inventario', 'id_unidad_medida', 'id_tipo_mercado')
+            .annotate(
+                _tiene_movimientos=(
+                    Exists(DetalleFacturaCompra.objects.filter(id_ingrediente=OuterRef('pk')))
+                    | Exists(Entrega.objects.filter(id_ingrediente=OuterRef('id_ingrediente')))
+                    | Exists(Inventario.objects.filter(id_ingrediente=OuterRef('id_ingrediente'), cantidad_actual__gt=0))
+                )
+            )
+        )
         parametros = self.request.query_params
 
         buscar = (

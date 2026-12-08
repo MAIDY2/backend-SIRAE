@@ -24,3 +24,7 @@ class AsistenciaDiaria(models.Model):
     class Meta:
         db_table = 'asistencia_diaria'
         managed = True
+        indexes = [
+            models.Index(fields=['-fecha', '-id_asistencia'], name='idx_asist_fecha_id'),
+            models.Index(fields=['id_usuario_manipuladora', '-fecha'], name='idx_asist_user_fecha'),
+        ]

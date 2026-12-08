@@ -26,7 +26,7 @@ class CustomJWTAuthentication(JWTAuthentication):
             raise InvalidToken('El token no contiene un ID de usuario válido.')
 
         try:
-            user = self.user_model.objects.get(id_usuario=user_id)
+            user = self.user_model.objects.select_related('rol').get(id_usuario=user_id)
         except self.user_model.DoesNotExist:
             raise AuthenticationFailed('Usuario no encontrado.', code='user_not_found')
 

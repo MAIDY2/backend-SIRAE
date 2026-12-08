@@ -254,23 +254,45 @@ class MensajeViewSet(viewsets.ModelViewSet):
         Retorna la lista de contactos permitidos según el rol del usuario logueado (CA-10),
         incluyendo el conteo de mensajes no leídos (CA-11) y el último mensaje intercambiado.
         """
+        from django.db.models import Count
+
         user = request.user
-        contactos_qs = get_contactos_permitidos_para_usuario(user)
+        contactos = list(get_contactos_permitidos_para_usuario(user).select_related('rol'))
+        contacto_ids = [c.id_usuario for c in contactos]
+
+        no_leidos_por_remitente = {}
+        ultimo_por_contacto = {}
+        if contacto_ids:
+            conteos = (
+                Mensaje.objects.filter(
+                    remitente_id__in=contacto_ids,
+                    destinatario=user,
+                    leido=False,
+                )
+                .values('remitente_id')
+                .annotate(total=Count('id_mensaje'))
+            )
+            no_leidos_por_remitente = {row['remitente_id']: row['total'] for row in conteos}
+
+            mensajes_qs = (
+                Mensaje.objects.filter(
+                    Q(remitente=user, destinatario_id__in=contacto_ids)
+                    | Q(remitente_id__in=contacto_ids, destinatario=user)
+                )
+                .only('id_mensaje', 'remitente_id', 'destinatario_id', 'contenido_texto', 'imagen_url', 'fecha_envio')
+                .order_by('-fecha_envio', '-id_mensaje')
+            )
+            for msg in mensajes_qs:
+                otro_id = msg.destinatario_id if msg.remitente_id == user.id_usuario else msg.remitente_id
+                if otro_id not in ultimo_por_contacto:
+                    ultimo_por_contacto[otro_id] = msg
+                    if len(ultimo_por_contacto) == len(contacto_ids):
+                        break
 
         lista_contactos = []
-        for contacto in contactos_qs:
-            # Contar no leídos de este contacto hacia el usuario
-            no_leidos = Mensaje.objects.filter(
-                remitente=contacto,
-                destinatario=user,
-                leido=False
-            ).count()
-
-            # Obtener el último mensaje entre ambos
-            ultimo_msg = Mensaje.objects.filter(
-                (Q(remitente=user, destinatario=contacto) |
-                 Q(remitente=contacto, destinatario=user))
-            ).order_by('-fecha_envio', '-id_mensaje').first()
+        for contacto in contactos:
+            no_leidos = no_leidos_por_remitente.get(contacto.id_usuario, 0)
+            ultimo_msg = ultimo_por_contacto.get(contacto.id_usuario)
 
             ultimo_texto = ''
             ultima_fecha = None

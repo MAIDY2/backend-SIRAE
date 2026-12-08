@@ -26,16 +26,17 @@ class GrupoGramajeSerializer(serializers.ModelSerializer):
         read_only_fields = ['id_grupo_gramaje', 'fecha_actualizacion']
 
     def get_grados_count(self, obj):
-        return obj.grados.count()
+        return len(obj.grados.all())
 
     def get_grados_asociados(self, obj):
+        grados = sorted(obj.grados.all(), key=lambda g: g.id_grado)
         return [
             {
                 'id_grado': g.id_grado,
                 'nombre_grado': g.nombre_grado,
                 'estado': g.estado,
             }
-            for g in obj.grados.all().order_by('id_grado')
+            for g in grados
         ]
 
     def validate_nombre(self, value):
@@ -119,10 +120,10 @@ class GradosSerializer(serializers.ModelSerializer):
         read_only_fields = ['id_grado', 'fecha_actualizacion']
 
     def get_tiene_historial(self, obj):
-        return (
-            obj.gramajes.exists()
-            or obj.asistencias.exists()
-            or obj.historial_clasificacion.exists()
+        return bool(
+            list(obj.gramajes.all())
+            or list(obj.asistencias.all())
+            or list(obj.historial_clasificacion.all())
         )
 
     def validate_nombre_grado(self, value):
