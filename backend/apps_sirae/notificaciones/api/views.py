@@ -43,9 +43,52 @@ class notificacionesApiViewset(viewsets.ModelViewSet):
         if usuario_id is None:
             return Notificacion.objects.none()
 
-        return Notificacion.objects.filter(
+        qs = Notificacion.objects.filter(
             id_usuario=usuario_id
         ).order_by('-fecha_hora', '-id_notificacion')
+
+        user_sede_id = getattr(self.request.user, 'id_sede_id', None)
+        user_inst_id = getattr(self.request.user, 'id_institucion_id', None)
+        rol_nom = (getattr(getattr(self.request.user, 'rol', None), 'nombre', '') or '').lower()
+
+        if user_inst_id:
+            from apps_sirae.usuarios.models import Usuario
+            rem_otros = list(
+                Usuario.objects.filter(id_institucion_id__isnull=False)
+                .exclude(id_institucion_id=user_inst_id)
+                .values_list('id_usuario', flat=True)
+            )
+            if rem_otros:
+                qs = qs.exclude(id_remitente__in=rem_otros)
+
+        if user_sede_id:
+            from django.db.models import Q
+            from apps_sirae.sedes.models import Sede
+            otras_sedes = Sede.objects.exclude(id_sede=user_sede_id)
+            if user_inst_id:
+                otras_sedes = otras_sedes.filter(id_institucion_id=user_inst_id)
+            for nom_otra in otras_sedes.values_list('nombre_sede', flat=True):
+                nom_limpio = (nom_otra or '').strip()
+                if len(nom_limpio) >= 4:
+                    qs = qs.exclude(
+                        Q(titulo__icontains=nom_limpio) | Q(mensaje__icontains=nom_limpio)
+                    )
+            if 'jefa' in rol_nom:
+                qs = qs.exclude(
+                    Q(titulo__icontains='Bodega Central')
+                    | Q(titulo__icontains='Factura registrada')
+                    | Q(titulo__icontains='Despacho en camino')
+                )
+            elif 'manipuladora' in rol_nom:
+                qs = qs.exclude(
+                    Q(titulo__icontains='entrega')
+                    | Q(titulo__icontains='remisi')
+                    | Q(titulo__icontains='despacho')
+                    | Q(titulo__icontains='Bodega Central')
+                    | Q(titulo__icontains='Factura registrada')
+                )
+
+        return qs
 
     def create(self, request, *args, **kwargs):
         return Response(

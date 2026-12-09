@@ -221,13 +221,15 @@ class entregasApiViewset(viewsets.ModelViewSet):
                 if sede:
                     manipuladoras_sede = Usuario.objects.filter(
                         id_sede=sede,
-                        is_active=True
+                        is_active=True,
+                        rol__nombre__icontains='jefa',
                     )
                     if not manipuladoras_sede.exists() and sede.id_institucion:
                         manipuladoras_sede = Usuario.objects.filter(
                             id_institucion=sede.id_institucion,
+                            id_sede__isnull=True,
                             is_active=True,
-                            rol__nombre__icontains='manipuladora'
+                            rol__nombre__icontains='jefa',
                         )
                     for m in manipuladoras_sede:
                         Notificacion.objects.create(
@@ -254,11 +256,11 @@ class entregasApiViewset(viewsets.ModelViewSet):
                                 mensaje=f"Se ha despachado la remisión {doc} hacia la sede {sede.nombre_sede}. En tránsito para verificación en cocina.",
                             )
                 elif inst_id:
-                    # Despacho institucional general: notificar a todas las manipuladoras de las sedes de la institución
+                    # Despacho institucional general: notificar solo a jefas de manipuladoras de la institución
                     manipuladoras_inst = Usuario.objects.filter(
                         id_institucion_id=inst_id,
                         is_active=True,
-                        rol__nombre__icontains='manipuladora'
+                        rol__nombre__icontains='jefa',
                     )
                     inst_nom = getattr(entrega.id_institucion, 'nombre_institucion', None) or getattr(entrega.id_institucion, 'nombre', 'tu institución')
                     for m in manipuladoras_inst:
