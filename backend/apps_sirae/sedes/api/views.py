@@ -217,14 +217,16 @@ class SedeViewSet(viewsets.ModelViewSet):
                 jornada = next(iter(jornada_por_id.values()))
             if not jornada:
                 continue
-            jornada['secciones'].append({
-                'id_seccion': conf.id_seccion_id,
-                'nombre_seccion': (
-                    conf.id_seccion.nombre_seccion
-                    or f"Sección {conf.id_seccion_id}"
-                ),
-                'estado': conf.estado,
-            })
+            ya_existe = any(s.get('id_seccion') == conf.id_seccion_id for s in jornada['secciones'])
+            if not ya_existe:
+                jornada['secciones'].append({
+                    'id_seccion': conf.id_seccion_id,
+                    'nombre_seccion': (
+                        conf.id_seccion.nombre_seccion
+                        or f"Sección {conf.id_seccion_id}"
+                    ),
+                    'estado': conf.estado,
+                })
 
         if secciones_por_sede_ids:
             ids_en_csm = {conf.id_seccion_id for conf in secciones}
@@ -235,7 +237,7 @@ class SedeViewSet(viewsets.ModelViewSet):
                     jornada = jornada_por_id.get(sec_obj.id_jornada_id)
                     if not jornada and len(jornada_por_id) == 1:
                         jornada = next(iter(jornada_por_id.values()))
-                    if jornada:
+                    if jornada and not any(s.get('id_seccion') == sec_obj.id_seccion for s in jornada['secciones']):
                         jornada['secciones'].append({
                             'id_seccion': sec_obj.id_seccion,
                             'nombre_seccion': sec_obj.nombre_seccion or f"Sección {sec_obj.id_seccion}",
