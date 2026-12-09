@@ -215,11 +215,18 @@ def enviar_correo_notificacion(
             )
             logger.error("Timeout SMTP para %s: %s", destino, ultimo_error)
             fallidos.append(destino)
+            # Cortar el bucle ante timeout de red para no colgar el worker Gunicorn
+            restantes = [d for d in lista_destinatarios if d not in enviados and d not in fallidos]
+            fallidos.extend(restantes)
+            break
 
         except (smtplib.SMTPConnectError, smtplib.SMTPServerDisconnected) as exc:
             ultimo_error = f"Error de conexión con el servidor SMTP: {exc}"
             logger.error("Fallo de conexión SMTP para %s: %s", destino, ultimo_error)
             fallidos.append(destino)
+            restantes = [d for d in lista_destinatarios if d not in enviados and d not in fallidos]
+            fallidos.extend(restantes)
+            break
 
         except smtplib.SMTPException as exc:
             ultimo_error = f"Excepción general SMTP al enviar a {destino}: {exc}"
@@ -320,12 +327,34 @@ def notificar_usuarios_por_correo(
             categoria=categoria,
         )
 
-        return enviar_correo_notificacion(
-            asunto=asunto,
-            destinatarios=correos_destinatarios,
-            mensaje_texto=mensaje_texto,
-            mensaje_html=mensaje_html,
-        )
+        import sys
+        import threading
+
+        if "test" in sys.argv:
+            return enviar_correo_notificacion(
+                asunto=asunto,
+                destinatarios=correos_destinatarios,
+                mensaje_texto=mensaje_texto,
+                mensaje_html=mensaje_html,
+            )
+
+        threading.Thread(
+            target=enviar_correo_notificacion,
+            kwargs={
+                "asunto": asunto,
+                "destinatarios": correos_destinatarios,
+                "mensaje_texto": mensaje_texto,
+                "mensaje_html": mensaje_html,
+            },
+            daemon=True,
+        ).start()
+        return {
+            "exito": True,
+            "asincrono": True,
+            "enviados": [],
+            "fallidos": [],
+            "error": None,
+        }
     except Exception as exc:
         logger.exception(
             "Excepción no esperada en notificar_usuarios_por_correo: %s", exc
@@ -346,12 +375,16 @@ def enviar_alerta_stock_inventario(
     unidad_medida: str = "",
     destinatarios: Sequence[str] | None = None,
     id_remitente: int | None = None,
+    id_sede: int | None = None,
+    id_institucion: int | None = None,
 ) -> dict:
     """
     Construye y despacha una alerta crítica de inventario (stock bajo o agotado)
     creando la Notificación en la base de datos y notificando a los supervisores/administradores vía correo.
     """
+    from django.db.models import Q
     from apps_sirae.notificaciones.models import Notificacion
+    from apps_sirae.sedes.models import Sede
     from apps_sirae.usuarios.models import Usuario
 
     titulo = f"ALERTA: Stock bajo en {ingrediente_nombre} ({sede_nombre})"
@@ -364,15 +397,49 @@ def enviar_alerta_stock_inventario(
         "Se recomienda coordinar inmediatamente el abastecimiento o la asignación de inventario."
     )
 
-    # Identificar destinatarios si no se pasan explícitamente
+    sede_obj = None
+    if id_sede:
+        sede_obj = Sede.objects.filter(id_sede=id_sede).first()
+    elif sede_nombre:
+        qs_sede = Sede.objects.filter(nombre_sede__iexact=sede_nombre.strip())
+        if id_institucion:
+            qs_sede = qs_sede.filter(id_institucion_id=id_institucion)
+        sede_obj = qs_sede.first()
+
+    sede_id_res = getattr(sede_obj, "id_sede", None) or id_sede
+    inst_id_res = getattr(sede_obj, "id_institucion_id", None) or id_institucion
+
+    # Identificar destinatarios estrictamente dentro de la sede / institución afectada
     usuarios_destino = []
     if destinatarios is None:
-        usuarios_destino = list(
-            Usuario.objects.filter(
-                is_active=True,
-                rol__nombre__in=["Administrador", "supervisor", "JefaManipuladoras"],
-            ).select_related("rol")
-        )
+        if sede_id_res or inst_id_res:
+            filtro_jefa = Q(rol__nombre="JefaManipuladoras")
+            if sede_id_res:
+                filtro_jefa &= Q(id_sede_id=sede_id_res)
+            elif inst_id_res:
+                filtro_jefa &= Q(id_institucion_id=inst_id_res)
+
+            filtro_admin_sup = Q(rol__nombre__in=["Administrador", "supervisor"])
+            if inst_id_res:
+                filtro_admin_sup &= Q(id_institucion_id=inst_id_res)
+
+            usuarios_destino = list(
+                Usuario.objects.filter(is_active=True)
+                .filter(filtro_jefa | filtro_admin_sup)
+                .select_related("rol")
+                .distinct()
+            )
+        else:
+            usuarios_destino = list(
+                Usuario.objects.filter(
+                    is_active=True,
+                    rol__nombre__in=["Administrador", "supervisor", "JefaManipuladoras"],
+                    id_sede__isnull=True,
+                    id_institucion__isnull=True,
+                )
+                .select_related("rol")
+                .distinct()
+            )
     else:
         usuarios_destino = list(
             Usuario.objects.filter(correo__in=destinatarios, is_active=True).select_related(

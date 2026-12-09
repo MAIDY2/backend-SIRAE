@@ -11,6 +11,7 @@ class MenuApiViewSet(ModelViewSet):
     serializer_class = MenuSerializer
     queryset = Menu.objects.all()
     permission_classes = [IsJefaSupervisorOrAdminRole]
+    pagination_class = None
 
     def get_queryset(self):
         qs = Menu.objects.all().order_by('-fecha', '-id_menu')

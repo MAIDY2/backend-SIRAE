@@ -38,9 +38,13 @@ class SedeViewSet(viewsets.ModelViewSet):
         detail=True,
         methods=['get', 'post'],
         url_path='configuracion',
-        permission_classes=[IsAdminRole],
     )
     def configuracion(self, request, pk=None):
+        if request.method == 'POST' and not IsAdminRole().has_permission(request, self):
+            return Response(
+                {'error': 'Solo administradores pueden modificar la configuración de la sede.'},
+                status=status.HTTP_403_FORBIDDEN,
+            )
         sede = self.get_object()
 
         # ── POST: guardar jornadas + cupos + grados ──────────────────────────

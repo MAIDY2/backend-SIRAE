@@ -32,7 +32,10 @@ class notificacionesApiViewset(viewsets.ModelViewSet):
         d_inst = getattr(destino, 'id_institucion_id', None) or getattr(destino, 'id_institucion', None)
         if o_inst and d_inst:
             return int(o_inst) == int(d_inst)
-        return True
+        # Solo permitir si ninguno de los dos tiene sede ni institución asignada (entorno sin alcance)
+        if o_sede is None and d_sede is None and o_inst is None and d_inst is None:
+            return True
+        return False
 
     def get_queryset(self):
         usuario_id = getattr(self.request.user, 'id_usuario', None)
@@ -659,6 +662,9 @@ class notificacionesApiViewset(viewsets.ModelViewSet):
             stock_minimo=stock_minimo,
             unidad_medida=unidad,
             id_remitente=getattr(usuario, 'id_usuario', None),
+            id_sede=getattr(usuario, 'id_sede_id', None),
+            id_institucion=getattr(usuario, 'id_institucion_id', None),
+
         )
 
         return Response(

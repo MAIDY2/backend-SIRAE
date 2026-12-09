@@ -286,7 +286,7 @@ EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "").strip()
 EMAIL_HOST_PASSWORD = (
     os.getenv("EMAIL_HOST_PASSWORD", "").replace(" ", "").strip()
 )
-EMAIL_TIMEOUT = parse_env_int(os.getenv("EMAIL_TIMEOUT"), 15)
+EMAIL_TIMEOUT = parse_env_int(os.getenv("EMAIL_TIMEOUT"), 4)
 
 # Soporte opcional para API HTTP directa de Brevo (solo si se configura por entorno)
 BREVO_API_KEY = (

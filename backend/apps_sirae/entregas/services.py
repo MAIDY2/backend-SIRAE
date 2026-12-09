@@ -1343,6 +1343,7 @@ def validar_y_registrar_despacho_lote(usuario, data: dict) -> dict:
             if not manipuladoras_sede.exists() and sede.id_institucion:
                 manipuladoras_sede = Usuario.objects.filter(
                     id_institucion=sede.id_institucion,
+                    id_sede__isnull=True,
                     is_active=True,
                     rol__nombre__icontains='manipuladora'
                 )
